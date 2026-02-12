@@ -1,0 +1,72 @@
+{% extends "planner/base.html" %}
+
+{% block title %}Package Details | Tour Packager{% endblock %}
+
+{% block content %}
+  <section class="portal-hero">
+    <div class="portal-hero-copy">
+      <h1>{{ destination.name }}</h1>
+      <p>{{ destination.travel_mode }} | {{ trip_days }} days</p>
+      <div>
+        <span class="badge">{{ destination.get_interest_type_display }}</span>
+        <span class="badge">{{ destination.get_pace_display }} pace</span>
+        {% if budget_per_day_label %}
+          <span class="badge">
+            {% if within_budget %}
+              Within budget
+            {% else %}
+              Over budget
+            {% endif %}
+          </span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="portal-hero-card">
+      <p><strong>Estimated total:</strong> {{ total_cost_label }}</p>
+      <p><strong>Estimated per day:</strong> {{ daily_cost_label }}</p>
+      {% if budget_per_day_label %}
+        <p><strong>Your budget per day:</strong> {{ budget_per_day_label }}</p>
+      {% endif %}
+      <div class="card-actions">
+        <form method="post" action="{% url 'chat_start_page' destination.id %}">
+          {% csrf_token %}
+          <button class="btn ghost" type="submit">Ask staff</button>
+        </form>
+        <a class="btn primary" href="{% url 'payment_gateway' destination.id %}">Pay now</a>
+      </div>
+      <a class="btn ghost" href="{% url 'portal' %}">Back to portal</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Package Details</h2>
+      <p>Full package information.</p>
+    </div>
+    <p><strong>Hotel:</strong> {{ destination.hotel_name }} (rating {{ destination.hotel_rating|floatformat:1 }})</p>
+    <p><strong>Food tips:</strong> {{ destination.food_tips }}</p>
+    <p><strong>Safety tips:</strong> {{ destination.safety_tips }}</p>
+    <p><strong>Highlights:</strong> {{ place.highlights|join:", " }}</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Day-wise Plan</h2>
+      <p>Generated from the package day setup.</p>
+    </div>
+    <div class="itinerary">
+      {% for item in itinerary %}
+        <div class="itinerary-card">
+          <strong>Day {{ item.day }}</strong>
+          <p>{{ item.line }}</p>
+          {% if item.starred %}
+            <p class="pill">Starred day</p>
+          {% endif %}
+          {% if item.pace_note %}
+            <p class="pill">{{ item.pace_note }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

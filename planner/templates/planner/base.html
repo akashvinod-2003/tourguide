@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Tour Packager Portal{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'planner/styles.css' %}" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="site-header">
+        <div class="brand">TourPackager</div>
+        <nav class="site-nav">
+          {% if user.is_authenticated %}
+            {% if user.is_staff %}
+              <a href="{% url 'staff_portal' %}">Dashboard</a>
+              <a href="{% url 'staff_chat' %}">Staff Chat</a>
+            {% else %}
+              <a href="{% url 'portal' %}">Dashboard</a>
+            {% endif %}
+            <span class="nav-user">Hi, {{ user.username }}</span>
+            <form method="post" action="{% url 'logout' %}" class="nav-form">
+              {% csrf_token %}
+              <button type="submit" class="nav-link">Logout</button>
+            </form>
+          {% else %}
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'login' %}">Sign in</a>
+            <a class="btn small" href="{% url 'signup' %}">Create account</a>
+          {% endif %}
+        </nav>
+      </header>
+      {% if messages %}
+        <div class="flash-messages">
+          {% for message in messages %}
+            <div class="flash {{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </body>
+</html>

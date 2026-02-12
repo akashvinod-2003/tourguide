@@ -1,0 +1,149 @@
+﻿{% extends "planner/base.html" %}
+
+{% block title %}User Portal | Tour Packager{% endblock %}
+
+{% block content %}
+  <section class="portal-hero">
+    <div class="portal-hero-copy">
+      <h1>Your Tour Package Planner</h1>
+      <p>Share your budget or duration and get curated packages with instant staff support.</p>
+    </div>
+    <div class="portal-hero-card">
+      <p><strong>Tip:</strong> Add a budget for tighter matches, or leave it open to see the best-fit plans.</p>
+    </div>
+  </section>
+
+  <section class="portal-grid">
+    <div class="portal-main">
+      <section class="card planner" id="planner">
+        <div class="card-head">
+          <h2>Package Preferences</h2>
+          <p>Provide either budget or days (or both).</p>
+        </div>
+        <form method="post" action="#results">
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="plan" />
+          {% if plan_form.non_field_errors %}
+            <div class="error">{{ plan_form.non_field_errors|striptags }}</div>
+          {% endif %}
+          <div class="field">
+            <label for="{{ plan_form.budget.id_for_label }}">Total budget (INR)</label>
+            {{ plan_form.budget }}
+            {% if plan_form.budget.errors %}
+              <div class="error">{{ plan_form.budget.errors|striptags }}</div>
+            {% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ plan_form.days.id_for_label }}">Trip duration (days)</label>
+            {{ plan_form.days }}
+            {% if plan_form.days.errors %}
+              <div class="error">{{ plan_form.days.errors|striptags }}</div>
+            {% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ plan_form.interest.id_for_label }}">Interest type</label>
+            {{ plan_form.interest }}
+            {% if plan_form.interest.errors %}
+              <div class="error">{{ plan_form.interest.errors|striptags }}</div>
+            {% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ plan_form.pace.id_for_label }}">Travel pace</label>
+            {{ plan_form.pace }}
+            {% if plan_form.pace.errors %}
+              <div class="error">{{ plan_form.pace.errors|striptags }}</div>
+            {% endif %}
+          </div>
+          <div class="field full">
+            <button class="btn primary" type="submit">Recommend packages</button>
+            <button class="btn ghost" type="submit" name="form_type" value="clear">Clear</button>
+          </div>
+        </form>
+        {% if status %}
+          <div id="status" class="status">{{ status }}</div>
+        {% endif %}
+      </section>
+
+      <section class="results" id="results">
+        <div class="card results-card">
+          <div class="card-head">
+            <h2>Top Packages</h2>
+            <p>Select a package to open full details on a separate page.</p>
+          </div>
+          <div class="recommendations simple">
+            {% if recommendations %}
+              <div class="package-summary-list">
+                {% for place in recommendations %}
+                  <div class="package-summary-item">
+                    <div>
+                      <strong>{{ place.name }}</strong>
+                      <p class="note">{{ place.type|title }} | {{ place.pace|title }} pace | {{ place.trip_days }} days</p>
+                      <span class="pill">
+                        {% if place.within_budget %}
+                          Within budget
+                        {% else %}
+                          Over budget
+                        {% endif %}
+                      </span>
+                    </div>
+                    <div class="package-actions">
+                      <a class="btn ghost" href="{% url 'package_detail' place.id %}">View details</a>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="itinerary-empty">Submit your preferences to see package recommendations.</p>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="portal-aside">
+      <section class="card chat-panel">
+        <div class="card-head">
+          <h2>Live Staff Chat</h2>
+          <p>Open a chat in a focused window when you need help.</p>
+        </div>
+        <div class="chat-sessions">
+          <h3>Active chats</h3>
+          {% if chat_sessions %}
+            <ul>
+              {% for session in chat_sessions %}
+                <li>
+                  <a class="session-pill" href="{% url 'chat_session' session.id %}">
+                    {{ session.destination.name }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="note">No active chats yet.</p>
+          {% endif %}
+        </div>
+        <p class="note">Start a new chat from a package details page to get a staff member assigned.</p>
+      </section>
+
+      <section class="card bookings">
+        <div class="card-head">
+          <h2>Your Bookings</h2>
+          <p>Bookings after simulated payment.</p>
+        </div>
+        {% if bookings %}
+          <div class="booking-list">
+            {% for booking in bookings %}
+              <div class="booking-item">
+                <strong>{{ booking.destination.name }}</strong>
+                <span>{{ booking.days }} days - INR {{ booking.total_cost|floatformat:0 }}</span>
+                <span class="pill">{{ booking.status|title }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="note">No bookings yet. Choose a package to reserve.</p>
+        {% endif %}
+      </section>
+    </aside>
+  </section>
+{% endblock %}

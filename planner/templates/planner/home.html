@@ -1,0 +1,12 @@
+{% extends "planner/base.html" %}
+
+{% block content %}
+  <section class="hero">
+    <h1>Tour Packager</h1>
+    <p>Plan and manage travel packages in one portal.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="{% url 'signup' %}">Create account</a>
+      <a class="btn ghost" href="{% url 'login' %}">Sign in</a>
+    </div>
+  </section>
+{% endblock %}

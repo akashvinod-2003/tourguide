@@ -1,0 +1,47 @@
+{% extends "planner/base.html" %}
+
+{% block title %}Edit Package Day | Tour Packager{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="card-head">
+      <h1>Edit day for {{ destination.name }}</h1>
+      <p>Update the day number, title, or description.</p>
+    </div>
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="error">{{ form.non_field_errors|striptags }}</div>
+      {% endif %}
+      <div class="field">
+        <label for="{{ form.day_number.id_for_label }}">Day number</label>
+        {{ form.day_number }}
+        {% if form.day_number.errors %}
+          <div class="error">{{ form.day_number.errors|striptags }}</div>
+        {% endif %}
+      </div>
+      <div class="field">
+        <label for="{{ form.title.id_for_label }}">Title</label>
+        {{ form.title }}
+        {% if form.title.errors %}
+          <div class="error">{{ form.title.errors|striptags }}</div>
+        {% endif %}
+      </div>
+      <div class="field">
+        <label for="{{ form.description.id_for_label }}">Description</label>
+        {{ form.description }}
+        {% if form.description.errors %}
+          <div class="error">{{ form.description.errors|striptags }}</div>
+        {% endif %}
+      </div>
+      <div class="field checkbox">
+        <label for="{{ form.is_starred.id_for_label }}">Star this day</label>
+        {{ form.is_starred }}
+      </div>
+      <div class="field full">
+        <button class="btn primary" type="submit">Save changes</button>
+        <a class="btn ghost" href="{% url 'staff_package_days' destination.id %}">Back to days</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

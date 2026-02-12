@@ -1,0 +1,32 @@
+﻿{% extends "planner/base.html" %}
+
+{% block title %}Sign In | Tour Packager{% endblock %}
+
+{% block content %}
+  <section class="auth-card">
+    <div class="card">
+      <div class="card-head">
+        <h1>Sign in</h1>
+        <p>Access your packages and staff chat.</p>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="error">{{ form.non_field_errors|striptags }}</div>
+        {% endif %}
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+        </div>
+        <div class="field">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+        </div>
+        <div class="field full">
+          <button class="btn primary" type="submit">Sign in</button>
+          <a class="btn ghost" href="{% url 'signup' %}">Create account</a>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

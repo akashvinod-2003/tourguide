@@ -1,0 +1,78 @@
+﻿{% extends "planner/base.html" %}
+
+{% block title %}Staff Portal | Tour Packager{% endblock %}
+
+{% block content %}
+  <section class="portal-hero staff-hero">
+    <div class="portal-hero-copy">
+      <h1>Package Builder</h1>
+      <p>Create and manage tour packages for travelers.</p>
+    </div>
+    <div class="portal-hero-card">
+      <p><strong>Tip:</strong> Add starred days so shorter trips keep the key experiences.</p>
+      <a class="btn primary" href="{% url 'staff_package_create' %}">Create package</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Your Packages</h2>
+      <p>Packages created by staff appear in the user portal.</p>
+    </div>
+    {% if packages %}
+      <div class="package-list">
+        {% for package in packages %}
+          <div class="package-item">
+            <div>
+              <strong>{{ package.name }}</strong>
+              <span class="note">{{ package.ideal_days }} days - {{ package.get_interest_type_display }}</span>
+            </div>
+            <div class="package-meta">
+              <span class="pill">{{ package.day_count }} days defined</span>
+              <span class="pill">{{ package.starred_count }} starred</span>
+              <span class="pill">{% if package.active %}Active{% else %}Inactive{% endif %}</span>
+            </div>
+            <div class="package-actions">
+              <a class="btn ghost" href="{% url 'staff_package_days' package.id %}">Manage days</a>
+              <a class="btn ghost" href="{% url 'staff_package_edit' package.id %}">Edit package</a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="note">No packages yet. Use "Create package" to add one.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Pending Bookings</h2>
+      <p>Review bookings that are still marked pending.</p>
+    </div>
+    {% if pending_bookings %}
+      <div class="booking-list">
+        {% for booking in pending_bookings %}
+          <div class="booking-item">
+            <strong>{{ booking.destination.name }}</strong>
+            <span>{{ booking.user.username }} · {{ booking.days }} days · INR {{ booking.total_cost|floatformat:0 }}</span>
+            <span class="pill">Pending</span>
+            <div class="booking-actions">
+              <form method="post" action="{% url 'staff_booking_update' booking.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="confirm" />
+                <button class="btn primary small" type="submit">Confirm</button>
+              </form>
+              <form method="post" action="{% url 'staff_booking_update' booking.id %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="cancel" />
+                <button class="btn ghost small" type="submit">Cancel</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="note">No pending bookings right now.</p>
+    {% endif %}
+  </section>
+{% endblock %}

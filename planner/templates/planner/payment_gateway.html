@@ -1,0 +1,144 @@
+{% extends "planner/base.html" %}
+
+{% block title %}Payment Gateway | Tour Packager{% endblock %}
+
+{% block content %}
+  <section class="card payment-card">
+    <div class="card-head">
+      <h2>Payment Gateway</h2>
+      <p>Complete your payment for {{ destination.name }}.</p>
+    </div>
+
+    <div class="payment-summary">
+      <p><strong>Package:</strong> {{ destination.name }}</p>
+      <p><strong>Duration:</strong> {{ days }} days</p>
+      <p><strong>Per day:</strong> {{ daily_cost_label }}</p>
+      <p><strong>Total:</strong> {{ total_cost_label }}</p>
+    </div>
+
+    {% if errors %}
+      <div class="error payment-error">
+        {% for error in errors %}
+          <p>{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" id="payment-form" class="payment-form">
+      {% csrf_token %}
+      <input type="hidden" name="fake_processed" id="fake_processed" value="0" />
+
+      <div class="field">
+        <label for="payment_method">Payment method</label>
+        <select id="payment_method" name="payment_method">
+          <option value="upi" {% if payment_method == "upi" %}selected{% endif %}>UPI</option>
+          <option value="card" {% if payment_method == "card" %}selected{% endif %}>Card</option>
+        </select>
+      </div>
+
+      <div id="upi_fields" class="payment-fields">
+        <div class="field">
+          <label for="upi_id">UPI ID</label>
+          <input id="upi_id" name="upi_id" type="text" placeholder="name@bank" />
+        </div>
+      </div>
+
+      <div id="card_fields" class="payment-fields">
+        <div class="field">
+          <label for="card_name">Cardholder name</label>
+          <input id="card_name" name="card_name" type="text" placeholder="Name on card" />
+        </div>
+        <div class="field">
+          <label for="card_number">Card number</label>
+          <input id="card_number" name="card_number" type="text" inputmode="numeric" maxlength="19" placeholder="1234 5678 9012 3456" />
+        </div>
+        <div class="payment-row">
+          <div class="field">
+            <label for="expiry">Expiry</label>
+            <input id="expiry" name="expiry" type="text" maxlength="5" placeholder="MM/YY" />
+          </div>
+          <div class="field">
+            <label for="cvv">CVV</label>
+            <input id="cvv" name="cvv" type="password" inputmode="numeric" maxlength="4" placeholder="123" />
+          </div>
+        </div>
+      </div>
+
+      <div class="payment-actions">
+        <a class="btn ghost" href="{% url 'package_detail' destination.id %}">Back</a>
+        <button class="btn primary" type="submit" id="pay_now_btn">Pay now</button>
+      </div>
+    </form>
+  </section>
+
+  <div id="payment_overlay" class="payment-overlay" aria-hidden="true">
+    <div class="payment-loader-card">
+      <p class="payment-loader-title" id="payment_loader_title">Processing payment...</p>
+      <p id="payment_loader_text">Please wait while we complete your transaction.</p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("payment-form");
+      if (!form) {
+        return;
+      }
+
+      const methodField = document.getElementById("payment_method");
+      const upiFields = document.getElementById("upi_fields");
+      const cardFields = document.getElementById("card_fields");
+      const upiInput = document.getElementById("upi_id");
+      const cardName = document.getElementById("card_name");
+      const cardNumber = document.getElementById("card_number");
+      const expiry = document.getElementById("expiry");
+      const cvv = document.getElementById("cvv");
+      const fakeProcessed = document.getElementById("fake_processed");
+      const payButton = document.getElementById("pay_now_btn");
+      const overlay = document.getElementById("payment_overlay");
+      const loaderTitle = document.getElementById("payment_loader_title");
+      const loaderText = document.getElementById("payment_loader_text");
+
+      const updateFields = () => {
+        const method = methodField.value;
+        const isUpi = method === "upi";
+
+        upiFields.style.display = isUpi ? "block" : "none";
+        cardFields.style.display = isUpi ? "none" : "block";
+
+        upiInput.required = isUpi;
+        cardName.required = !isUpi;
+        cardNumber.required = !isUpi;
+        expiry.required = !isUpi;
+        cvv.required = !isUpi;
+      };
+
+      updateFields();
+      methodField.addEventListener("change", updateFields);
+
+      form.addEventListener("submit", (event) => {
+        if (fakeProcessed.value === "1") {
+          return;
+        }
+        event.preventDefault();
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+        overlay.classList.add("show");
+        overlay.setAttribute("aria-hidden", "false");
+        payButton.disabled = true;
+        loaderTitle.textContent = "Processing payment...";
+        loaderText.textContent = "Please wait while we complete your transaction.";
+        setTimeout(() => {
+          loaderTitle.textContent = "Payment successful!";
+          loaderText.textContent = "Redirecting to your bookings...";
+          setTimeout(() => {
+            fakeProcessed.value = "1";
+            form.submit();
+          }, 900);
+        }, 1800);
+      });
+    });
+  </script>
+{% endblock %}

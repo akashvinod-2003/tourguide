@@ -1,0 +1,166 @@
+{% extends "planner/base.html" %}
+
+{% block title %}Staff Chat | Tour Packager{% endblock %}
+
+{% block content %}
+  <section
+    class="card chat-window"
+    data-staff-root
+    data-session-id="{{ session.id }}"
+    data-staff-messages-url="{% url 'staff_chat_messages' %}"
+    data-staff-send-url="{% url 'staff_chat_send' %}"
+    data-staff-delete-url="{% url 'staff_chat_delete' %}"
+  >
+    <div class="card-head">
+      <div class="chat-header">
+        <div>
+          <h2>{{ session.user.username }} - {{ session.destination.name }}</h2>
+          <p id="staff-chat-status">Reply promptly to confirm details and payment.</p>
+        </div>
+        <a class="btn ghost" href="{% url 'staff_chat' %}">Back to chats</a>
+      </div>
+    </div>
+    <div class="chat-log" id="staff-chat-log"></div>
+    <form class="chat-form" id="staff-chat-form">
+      <input type="text" name="message" id="staff-chat-input" placeholder="Type your reply" required />
+      <button class="btn ghost" type="submit">Send</button>
+    </form>
+    <p class="note">This chat stays open until you or the traveler ends it.</p>
+  </section>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const root = document.querySelector("[data-staff-root]");
+      if (!root) {
+        return;
+      }
+
+      const sessionId = root.dataset.sessionId;
+      const messagesUrl = root.dataset.staffMessagesUrl;
+      const sendUrl = root.dataset.staffSendUrl;
+      const deleteUrl = root.dataset.staffDeleteUrl;
+      const chatLog = document.getElementById("staff-chat-log");
+      const chatForm = document.getElementById("staff-chat-form");
+      const chatInput = document.getElementById("staff-chat-input");
+      const chatStatus = document.getElementById("staff-chat-status");
+
+      const getCookie = (name) => {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+          const cookies = document.cookie.split(";");
+          for (let i = 0; i < cookies.length; i += 1) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === `${name}=`) {
+              cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+              break;
+            }
+          }
+        }
+        return cookieValue;
+      };
+
+      const renderMessages = (messages) => {
+        chatLog.innerHTML = "";
+        messages.forEach((message) => {
+          const row = document.createElement("div");
+          row.className = `chat-message ${message.role}`;
+
+          const bubble = document.createElement("div");
+          bubble.className = `chat-bubble ${message.role}`;
+          bubble.textContent = `${message.text}`;
+          row.appendChild(bubble);
+
+          const meta = document.createElement("div");
+          meta.className = "chat-meta";
+
+          const timestamp = document.createElement("span");
+          timestamp.textContent = message.timestamp;
+          meta.appendChild(timestamp);
+
+          if (message.can_delete) {
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "chat-delete-btn";
+            deleteButton.dataset.deleteMessageId = message.id;
+            deleteButton.textContent = "Delete";
+            meta.appendChild(deleteButton);
+          }
+
+          row.appendChild(meta);
+          chatLog.appendChild(row);
+        });
+        chatLog.scrollTop = chatLog.scrollHeight;
+      };
+
+      const refreshMessages = () => {
+        fetch(`${messagesUrl}?session_id=${sessionId}`)
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              chatStatus.textContent = data.error;
+              return;
+            }
+            renderMessages(data.messages || []);
+          })
+          .catch(() => {});
+      };
+
+      chatLog.addEventListener("click", (event) => {
+        const target = event.target.closest("[data-delete-message-id]");
+        if (!target) {
+          return;
+        }
+        const payload = new URLSearchParams();
+        payload.append("session_id", sessionId);
+        payload.append("message_id", target.dataset.deleteMessageId);
+        fetch(deleteUrl, {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": getCookie("csrftoken"),
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: payload.toString(),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              return;
+            }
+            refreshMessages();
+          })
+          .catch(() => {});
+      });
+
+      chatForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const message = chatInput.value.trim();
+        if (!message) {
+          return;
+        }
+        const payload = new URLSearchParams();
+        payload.append("session_id", sessionId);
+        payload.append("message", message);
+        fetch(sendUrl, {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": getCookie("csrftoken"),
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: payload.toString(),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.error) {
+              return;
+            }
+            chatInput.value = "";
+            refreshMessages();
+          })
+          .catch(() => {});
+      });
+
+      refreshMessages();
+      setInterval(refreshMessages, 5000);
+    });
+  </script>
+{% endblock %}

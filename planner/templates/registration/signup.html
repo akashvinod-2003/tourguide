@@ -1,0 +1,57 @@
+﻿{% extends "planner/base.html" %}
+
+{% block title %}Create Account | Tour Packager{% endblock %}
+
+{% block content %}
+  <section class="auth-card">
+    <div class="card">
+      <div class="card-head">
+        <h1>Create your account</h1>
+        <p>Everyone signs up as a user. Admins can promote staff later.</p>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="error">{{ form.non_field_errors|striptags }}</div>
+        {% endif %}
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}
+            <div class="error">{{ form.username.errors|striptags }}</div>
+          {% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.first_name.id_for_label }}">First name</label>
+          {{ form.first_name }}
+        </div>
+        <div class="field">
+          <label for="{{ form.last_name.id_for_label }}">Last name</label>
+          {{ form.last_name }}
+        </div>
+        <div class="field">
+          <label for="{{ form.email.id_for_label }}">Email</label>
+          {{ form.email }}
+        </div>
+        <div class="field">
+          <label for="{{ form.password1.id_for_label }}">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}
+            <div class="error">{{ form.password1.errors|striptags }}</div>
+          {% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}
+            <div class="error">{{ form.password2.errors|striptags }}</div>
+          {% endif %}
+        </div>
+        <div class="field full">
+          <button class="btn primary" type="submit">Create account</button>
+          <a class="btn ghost" href="{% url 'login' %}">Sign in</a>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}

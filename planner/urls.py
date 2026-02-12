@@ -1,0 +1,82 @@
+from django.contrib.auth import views as auth_views
+from django.urls import path
+
+from .views import (
+    book_package,
+    chat_delete,
+    chat_messages,
+    chat_send,
+    chat_session_page,
+    chat_start_page,
+    chat_start,
+    home,
+    package_detail,
+    payment_gateway,
+    portal,
+    signup,
+    staff_chat,
+    staff_chat_delete,
+    staff_chat_messages,
+    staff_chat_session,
+    staff_chat_send,
+    staff_booking_update,
+    staff_package_day_edit,
+    staff_package_create,
+    staff_package_days,
+    staff_package_edit,
+    staff_package_toggle_star,
+    staff_portal,
+    staff_sessions,
+)
+
+urlpatterns = [
+    path("", home, name="home"),
+    path("signup/", signup, name="signup"),
+    path(
+        "login/",
+        auth_views.LoginView.as_view(
+            template_name="registration/login.html", redirect_authenticated_user=True
+        ),
+        name="login",
+    ),
+    path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("portal/", portal, name="portal"),
+    path("portal/book/<int:destination_id>/", book_package, name="book_package"),
+    path("portal/payment/<int:destination_id>/", payment_gateway, name="payment_gateway"),
+    path("portal/package/<int:destination_id>/", package_detail, name="package_detail"),
+    path("staff/", staff_portal, name="staff_portal"),
+    path("staff/chat/", staff_chat, name="staff_chat"),
+    path("staff/chat/<int:session_id>/", staff_chat_session, name="staff_chat_session"),
+    path("staff/packages/new/", staff_package_create, name="staff_package_create"),
+    path(
+        "staff/packages/<int:destination_id>/edit/",
+        staff_package_edit,
+        name="staff_package_edit",
+    ),
+    path("staff/packages/<int:destination_id>/", staff_package_days, name="staff_package_days"),
+    path(
+        "staff/packages/<int:destination_id>/day/<int:day_id>/edit/",
+        staff_package_day_edit,
+        name="staff_package_day_edit",
+    ),
+    path(
+        "staff/packages/<int:destination_id>/day/<int:day_id>/star/",
+        staff_package_toggle_star,
+        name="staff_package_toggle_star",
+    ),
+    path(
+        "staff/bookings/<int:booking_id>/update/",
+        staff_booking_update,
+        name="staff_booking_update",
+    ),
+    path("chat/start/<int:destination_id>/", chat_start_page, name="chat_start_page"),
+    path("chat/session/<int:session_id>/", chat_session_page, name="chat_session"),
+    path("chat/start/", chat_start, name="chat_start"),
+    path("chat/send/", chat_send, name="chat_send"),
+    path("chat/delete/", chat_delete, name="chat_delete"),
+    path("chat/messages/", chat_messages, name="chat_messages"),
+    path("staff/sessions/", staff_sessions, name="staff_sessions"),
+    path("staff/chat/send/", staff_chat_send, name="staff_chat_send"),
+    path("staff/chat/delete/", staff_chat_delete, name="staff_chat_delete"),
+    path("staff/chat/messages/", staff_chat_messages, name="staff_chat_messages"),
+]

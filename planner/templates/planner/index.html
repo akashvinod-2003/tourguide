@@ -1,0 +1,222 @@
+{% extends "planner/base.html" %}
+
+{% block content %}
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand">TourGuide AI</div>
+      <div class="tag">Rule-based travel planner</div>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Virtual AI Tour Guide</h1>
+        <p>
+          Plan a trip in one minute. Get destinations, budgets, and a simple
+          day-wise itinerary using clear, explainable rules.
+        </p>
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-value">3</span>
+            <span class="metric-label">steps to plan</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value">0</span>
+            <span class="metric-label">machine learning</span>
+          </div>
+          <div class="metric">
+            <span class="metric-value">100%</span>
+            <span class="metric-label">explainable</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-panel">
+        <div class="panel-card">
+          <h3>What you get</h3>
+          <ul>
+            <li>Top destinations for your interest</li>
+            <li>Estimated total cost</li>
+            <li>Day-wise itinerary</li>
+            <li>Instant FAQ answers</li>
+          </ul>
+        </div>
+        <div class="panel-card highlight">
+          <h3>Inputs</h3>
+          <p>Budget, duration, and interest type.</p>
+          <p>Outputs are ranked and filtered by simple rules.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card planner" id="planner">
+      <div class="card-head">
+        <h2>Trip Planner</h2>
+        <p>Fill in the form and get instant recommendations.</p>
+      </div>
+      <form method="post" action="#results">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="plan" />
+        <div class="field">
+          <label for="{{ plan_form.budget.id_for_label }}">Total budget (INR)</label>
+          {{ plan_form.budget }}
+          {% if plan_form.budget.errors %}
+            <div class="error">{{ plan_form.budget.errors|striptags }}</div>
+          {% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ plan_form.days.id_for_label }}">Trip duration (days)</label>
+          {{ plan_form.days }}
+          {% if plan_form.days.errors %}
+            <div class="error">{{ plan_form.days.errors|striptags }}</div>
+          {% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ plan_form.interest.id_for_label }}">Interest type</label>
+          {{ plan_form.interest }}
+          {% if plan_form.interest.errors %}
+            <div class="error">{{ plan_form.interest.errors|striptags }}</div>
+          {% endif %}
+        </div>
+        <div class="field">
+          <label for="{{ plan_form.pace.id_for_label }}">Travel pace</label>
+          {{ plan_form.pace }}
+          {% if plan_form.pace.errors %}
+            <div class="error">{{ plan_form.pace.errors|striptags }}</div>
+          {% endif %}
+        </div>
+        <div class="field full">
+          <button class="btn primary" type="submit">Build my plan</button>
+          <span class="note">No sign-in required.</span>
+        </div>
+      </form>
+      {% if status %}
+        <div id="status" class="status">{{ status }}</div>
+      {% endif %}
+    </section>
+
+    <section class="results" id="results">
+      <div class="card results-card">
+        <div class="card-head">
+          <h2>Recommendations</h2>
+          <p>Ranked by interest match, budget fit, and duration fit.</p>
+        </div>
+        <div class="recommendations">
+          {% if recommendations %}
+            {% for place in recommendations %}
+              <div class="recommendation-card">
+                <span class="badge">
+                  {% if place.within_budget %}
+                    Within budget
+                  {% else %}
+                    Over budget
+                  {% endif %}
+                </span>
+                <span class="badge">{{ place.type|title }}</span>
+                <h3>{{ place.name }}</h3>
+                <p>{{ place.travel_mode }} | Ideal {{ place.ideal_days }} days</p>
+                <p class="cost">Estimated total: {{ place.total_cost_label }}</p>
+                <p>Hotel: {{ place.hotel.name }} (rating {{ place.hotel_rating_label }})</p>
+                <p>Highlights: {{ place.highlights.0 }}, {{ place.highlights.1 }}...</p>
+                <div class="reasons">
+                  {% for reason in place.reasons %}
+                    <span class="pill">{{ reason }}</span>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="itinerary-empty">Submit the form to see recommendations.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card results-card">
+        <div class="card-head">
+          <h2>Day-wise Itinerary</h2>
+          <p>Auto-generated based on destination highlights.</p>
+        </div>
+        {% if recommendations %}
+          <form method="post" class="itinerary-picker" action="#results">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="itinerary" />
+            <label for="itinerary_id">Choose a destination</label>
+            <select id="itinerary_id" name="itinerary_id">
+              {% for place in recommendations %}
+                <option value="{{ place.id }}">{{ place.name }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn ghost" type="submit">View itinerary</button>
+          </form>
+        {% endif %}
+        {% if itinerary %}
+          <div class="itinerary">
+            <p class="note">Showing itinerary for {{ itinerary_place }}.</p>
+            {% for item in itinerary %}
+              <div class="itinerary-card">
+                <strong>Day {{ item.day }}</strong>
+                <p>{{ item.line }}</p>
+                {% if item.pace_note %}
+                  <p class="pill">{{ item.pace_note }}</p>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="itinerary-empty">Submit the form to see your itinerary.</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card how" id="how">
+      <div class="card-head">
+        <h2>How the AI Works (No ML)</h2>
+        <p>Clear rules that are easy to explain and verify.</p>
+      </div>
+      <div class="how-grid">
+        <div class="how-item">
+          <h3>Budget Filter</h3>
+          <p>Only destinations within budget per day are shown.</p>
+        </div>
+        <div class="how-item">
+          <h3>Interest Match</h3>
+          <p>Places matching your interest type score higher.</p>
+        </div>
+        <div class="how-item">
+          <h3>Duration Fit</h3>
+          <p>Trip length close to the ideal days gets a boost.</p>
+        </div>
+        <div class="how-item">
+          <h3>Chatbot</h3>
+          <p>Keyword match gives predefined answers instantly.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chatbot" id="chatbot">
+      <div class="card-head">
+        <h2>Smart Chatbot</h2>
+        <p>Ask about safety, food, or travel tips.</p>
+      </div>
+      <div class="chat-log">
+        <div class="chat-bubble bot">Hi! Ask me about safety, food, or travel tips.</div>
+        {% if chat_answer %}
+          <div class="chat-bubble user">{{ chat_question }}</div>
+          <div class="chat-bubble bot">{{ chat_answer }}</div>
+        {% endif %}
+      </div>
+      <form method="post" class="chat-form" action="#chatbot">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="chat" />
+        {{ chat_form.question }}
+        <button class="btn ghost" type="submit">Ask</button>
+      </form>
+      {% if chat_form.question.errors %}
+        <div class="error">{{ chat_form.question.errors|striptags }}</div>
+      {% endif %}
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Virtual AI Tour Guide - college mini project.</p>
+  </footer>
+{% endblock %}

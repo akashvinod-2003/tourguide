@@ -1,0 +1,107 @@
+﻿{% extends "planner/base.html" %}
+
+{% block title %}Staff Chat | Tour Packager{% endblock %}
+
+{% block content %}
+  <section class="portal-hero staff-hero">
+    <div class="portal-hero-copy">
+      <h1>Staff Chat</h1>
+      <p>Handle traveler questions and keep chats balanced across the team.</p>
+    </div>
+    <div class="portal-hero-card">
+      <p><strong>Status:</strong> Online and ready to respond.</p>
+      <p class="note">Chats are assigned evenly to online staff.</p>
+    </div>
+  </section>
+
+  <section
+    class="staff-grid"
+    data-staff-root
+    data-staff-sessions-url="{% url 'staff_sessions' %}"
+    data-staff-session-url-template="{% url 'staff_chat_session' 0 %}"
+  >
+    <aside class="card staff-sidebar">
+      <div class="card-head">
+        <h2>Assigned Chats</h2>
+        <p>Unread counts update automatically.</p>
+      </div>
+      <div id="staff-sessions">
+        {% if sessions %}
+          <ul>
+            {% for session in sessions %}
+              <li>
+                <a class="session-pill" href="{% url 'staff_chat_session' session.id %}">
+                  {{ session.user.username }} - {{ session.destination.name }}
+                  {% if session.unread_count %}
+                    <span class="badge">{{ session.unread_count }}</span>
+                  {% endif %}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="note">No assigned chats yet.</p>
+        {% endif %}
+      </div>
+    </aside>
+
+    <section class="card staff-chat">
+      <div class="card-head">
+        <h2>Open a chat</h2>
+        <p>Choose a session to open the full chat view.</p>
+      </div>
+      <p class="note">Chats open in their own page so you can focus on one traveler at a time.</p>
+    </section>
+  </section>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const root = document.querySelector("[data-staff-root]");
+      if (!root) {
+        return;
+      }
+
+      const sessionsUrl = root.dataset.staffSessionsUrl;
+      const sessionsContainer = document.getElementById("staff-sessions");
+
+      const renderSessions = (sessions) => {
+        if (!sessions.length) {
+          sessionsContainer.innerHTML = "<p class=\"note\">No assigned chats yet.</p>";
+          return;
+        }
+        const list = document.createElement("ul");
+        sessions.forEach((session) => {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.className = "session-pill";
+          link.href = root.dataset.staffSessionUrlTemplate.replace("0", session.id);
+          link.textContent = `${session.user} - ${session.destination}`;
+          if (session.unread) {
+            const badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent = session.unread;
+            link.appendChild(badge);
+          }
+          item.appendChild(link);
+          list.appendChild(item);
+        });
+        sessionsContainer.innerHTML = "";
+        sessionsContainer.appendChild(list);
+      };
+
+      const refreshSessions = () => {
+        fetch(sessionsUrl)
+          .then((response) => response.json())
+          .then((data) => {
+            renderSessions(data.sessions || []);
+          })
+          .catch(() => {});
+      };
+
+      refreshSessions();
+      setInterval(() => {
+        refreshSessions();
+      }, 5000);
+    });
+  </script>
+{% endblock %}

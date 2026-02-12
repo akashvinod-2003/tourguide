@@ -1,0 +1,39 @@
+﻿{% extends "planner/base.html" %}
+
+{% block title %}{% if is_edit %}Edit Package{% else %}Create Package{% endif %} | Tour Packager{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="card-head">
+      <h1>{% if is_edit %}Edit package{% else %}Create a package{% endif %}</h1>
+      <p>
+        {% if is_edit %}
+          Update the package details and save your changes.
+        {% else %}
+          Define the main details. You can add day-by-day plans next.
+        {% endif %}
+      </p>
+    </div>
+    <form method="post" class="form-grid">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="error">{{ form.non_field_errors|striptags }}</div>
+      {% endif %}
+      {% for field in form %}
+        <div class="field {% if field.name == 'highlights' or field.name == 'food_tips' or field.name == 'safety_tips' %}full{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="error">{{ field.errors|striptags }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <div class="field full">
+        <button class="btn primary" type="submit">
+          {% if is_edit %}Save changes{% else %}Save package{% endif %}
+        </button>
+        <a class="btn ghost" href="{% url 'staff_portal' %}">Back to packages</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
